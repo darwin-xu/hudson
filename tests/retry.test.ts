@@ -17,9 +17,7 @@ describe('Retry utilities', () => {
         it('should retry on transient errors', async () => {
             const fn = jest
                 .fn()
-                .mockRejectedValueOnce(
-                    new RetryableError('timeout', ErrorType.TRANSIENT)
-                )
+                .mockRejectedValueOnce(new RetryableError('timeout', ErrorType.TRANSIENT))
                 .mockResolvedValue('success');
 
             const result = await withRetry(fn, {

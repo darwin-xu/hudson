@@ -21,10 +21,7 @@ export class RetryableError extends Error {
     }
 }
 
-export async function withRetry<T>(
-    fn: () => Promise<T>,
-    options: RetryOptions
-): Promise<T> {
+export async function withRetry<T>(fn: () => Promise<T>, options: RetryOptions): Promise<T> {
     const { maxRetries, baseDelayMs, maxDelayMs = 60000, jitter = true } = options;
     let lastError: Error;
 
@@ -45,18 +42,13 @@ export async function withRetry<T>(
             }
 
             // Calculate backoff delay
-            const exponentialDelay = Math.min(
-                baseDelayMs * Math.pow(2, attempt),
-                maxDelayMs
-            );
+            const exponentialDelay = Math.min(baseDelayMs * Math.pow(2, attempt), maxDelayMs);
             const jitterValue = jitter ? Math.random() * 0.3 * exponentialDelay : 0;
             const delay = exponentialDelay + jitterValue;
 
             // Use custom retry delay if provided
             const finalDelay =
-                error instanceof RetryableError && error.retryAfterMs
-                    ? error.retryAfterMs
-                    : delay;
+                error instanceof RetryableError && error.retryAfterMs ? error.retryAfterMs : delay;
 
             await sleep(finalDelay);
         }

@@ -1,7 +1,7 @@
-import { Agent } from '../agent/agent.js';
-import { APIServer } from '../api/server.js';
-import { logger } from '../utils/logger.js';
-import { configLoader } from '../utils/config.js';
+import { Agent } from './agent/agent.js';
+import { APIServer } from './api/server.js';
+import { logger } from './utils/logger.js';
+import { configLoader } from './utils/config.js';
 
 async function main() {
     try {

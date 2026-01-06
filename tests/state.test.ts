@@ -1,11 +1,17 @@
 import { StateManager, TaskStatus } from '../src/agent/state';
 import fs from 'fs';
+import path from 'path';
 
 describe('StateManager', () => {
     let stateManager: StateManager;
-    const testDbPath = './data/test-hudson.db';
+    const testDbPath = path.join(process.cwd(), 'data', 'test-hudson.db');
 
     beforeAll(() => {
+        // Ensure data directory exists
+        const dataDir = path.dirname(testDbPath);
+        if (!fs.existsSync(dataDir)) {
+            fs.mkdirSync(dataDir, { recursive: true });
+        }
         // Use test database
         process.env.DB_PATH = testDbPath;
     });

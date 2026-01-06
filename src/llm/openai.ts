@@ -1,13 +1,7 @@
 import OpenAI from 'openai';
 import { config } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
-import {
-    LLMProvider,
-    LLMMessage,
-    LLMResponse,
-    LLMTool,
-    LLMToolCall,
-} from './providers.js';
+import { LLMProvider, LLMMessage, LLMResponse, LLMTool, LLMToolCall } from './providers.js';
 import { withRetry, ErrorType, RetryableError } from '../utils/retry.js';
 
 export class OpenAIProvider implements LLMProvider {
@@ -62,11 +56,7 @@ export class OpenAIProvider implements LLMProvider {
 
                     // Classify error for retry logic
                     if (err.message.includes('rate_limit')) {
-                        throw new RetryableError(
-                            'Rate limit exceeded',
-                            ErrorType.TRANSIENT,
-                            60000
-                        );
+                        throw new RetryableError('Rate limit exceeded', ErrorType.TRANSIENT, 60000);
                     }
 
                     throw new RetryableError(err.message, ErrorType.TRANSIENT);
