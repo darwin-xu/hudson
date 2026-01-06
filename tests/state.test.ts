@@ -4,7 +4,7 @@ import path from 'path';
 
 describe('StateManager', () => {
     let stateManager: StateManager;
-    const testDbPath = path.join(process.cwd(), 'data', 'test-hudson.db');
+    const testDbPath = path.join(process.cwd(), 'data', `test-hudson-${Date.now()}.db`);
 
     beforeAll(() => {
         // Ensure data directory exists
@@ -12,16 +12,12 @@ describe('StateManager', () => {
         if (!fs.existsSync(dataDir)) {
             fs.mkdirSync(dataDir, { recursive: true });
         }
-        // Use test database
-        process.env.DB_PATH = testDbPath;
     });
 
     beforeEach(() => {
-        // Remove test database if exists
-        if (fs.existsSync(testDbPath)) {
-            fs.unlinkSync(testDbPath);
-        }
-        stateManager = new StateManager();
+        // Create fresh state manager for each test with unique DB path
+        const uniqueDbPath = `${testDbPath}-${Math.random()}.db`;
+        stateManager = new StateManager(uniqueDbPath);
     });
 
     afterEach(() => {
@@ -29,10 +25,14 @@ describe('StateManager', () => {
     });
 
     afterAll(() => {
-        // Cleanup
-        if (fs.existsSync(testDbPath)) {
-            fs.unlinkSync(testDbPath);
-        }
+        // Cleanup all test databases
+        const dataDir = path.dirname(testDbPath);
+        const files = fs.readdirSync(dataDir);
+        files.forEach((file) => {
+            if (file.startsWith('test-hudson-') && file.endsWith('.db')) {
+                fs.unlinkSync(path.join(dataDir, file));
+            }
+        });
     });
 
     describe('Task operations', () => {

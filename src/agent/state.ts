@@ -1,10 +1,7 @@
-import sqlite3 from 'sqlite3';
+import Database from 'better-sqlite3';
 import { config } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
 import crypto from 'crypto';
-
-// Promisify sqlite3 for cleaner async/await usage
-const Database = sqlite3.verbose().Database;
 
 export enum TaskStatus {
     PENDING = 'pending',
@@ -44,12 +41,13 @@ export interface LogEntry {
 }
 
 export class StateManager {
-    private db: sqlite3.Database;
+    private db: Database.Database;
 
-    constructor() {
-        this.db = new Database(config.database.path);
+    constructor(dbPath?: string) {
+        const path = dbPath || config.database.path;
+        this.db = new Database(path);
         this.initializeSchema();
-        logger.info('State manager initialized', { dbPath: config.database.path });
+        logger.info('State manager initialized', { dbPath: path });
     }
 
     private initializeSchema(): void {
@@ -106,18 +104,19 @@ export class StateManager {
             updatedAt: Date.now(),
         };
 
-        this.db.run(
+        const stmt = this.db.prepare(
             `INSERT INTO tasks (id, description, status, priority, retries, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [
-                task.id,
-                task.description,
-                task.status,
-                task.priority,
-                task.retries,
-                task.createdAt,
-                task.updatedAt,
-            ]
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+        );
+
+        stmt.run(
+            task.id,
+            task.description,
+            task.status,
+            task.priority,
+            task.retries,
+            task.createdAt,
+            task.updatedAt
         );
 
         logger.info('Task created', { taskId: task.id });
@@ -125,16 +124,11 @@ export class StateManager {
     }
 
     getTask(id: string): Task | undefined {
-        let result: Task | undefined;
-        this.db.get('SELECT * FROM tasks WHERE id = ?', [id], (err, row: any) => {
-            if (err || !row) {
-                result = undefined;
-            } else {
-                result = this.mapRowToTask(row);
-            }
-        });
-        // Note: This is synchronous in practice due to sqlite3 behavior
-        return result;
+        const stmt = this.db.prepare('SELECT * FROM tasks WHERE id = ?');
+        const row: any = stmt.get(id);
+
+        if (!row) return undefined;
+        return this.mapRowToTask(row);
     }
 
     updateTask(id: string, updates: Partial<Task>): void {
@@ -143,40 +137,34 @@ export class StateManager {
 
         const updatedTask = { ...task, ...updates, updatedAt: Date.now() };
 
-        this.db.run(
+        const stmt = this.db.prepare(
             `UPDATE tasks
              SET status = ?, result = ?, error = ?, retries = ?, updated_at = ?
-             WHERE id = ?`,
-            [
-                updatedTask.status,
-                updatedTask.result || null,
-                updatedTask.error || null,
-                updatedTask.retries,
-                updatedTask.updatedAt,
-                id,
-            ]
+             WHERE id = ?`
+        );
+
+        stmt.run(
+            updatedTask.status,
+            updatedTask.result || null,
+            updatedTask.error || null,
+            updatedTask.retries,
+            updatedTask.updatedAt,
+            id
         );
 
         logger.debug('Task updated', { taskId: id, status: updatedTask.status });
     }
 
     getNextTask(): Task | undefined {
-        let result: Task | undefined;
-        this.db.get(
+        const stmt = this.db.prepare(
             `SELECT * FROM tasks
              WHERE status = ?
              ORDER BY priority DESC, created_at ASC
-             LIMIT 1`,
-            [TaskStatus.PENDING],
-            (err, row: any) => {
-                if (err || !row) {
-                    result = undefined;
-                } else {
-                    result = this.mapRowToTask(row);
-                }
-            }
+             LIMIT 1`
         );
-        return result;
+        const row: any = stmt.get(TaskStatus.PENDING);
+        if (!row) return undefined;
+        return this.mapRowToTask(row);
     }
 
     getTasks(status?: TaskStatus, limit: number = 100, offset: number = 0): Task[] {
@@ -191,54 +179,56 @@ export class StateManager {
         query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
         params.push(limit, offset);
 
-        let results: Task[] = [];
-        this.db.all(query, params, (err, rows: any[]) => {
-            if (!err && rows) {
-                results = rows.map(this.mapRowToTask);
-            }
-        });
-        return results;
+        const stmt = this.db.prepare(query);
+        const rows: any[] = stmt.all(...params);
+        return rows.map(this.mapRowToTask);
     }
 
     // Agent state operations
     getAgentState(): AgentState {
-        let result: AgentState = {
-            uptime: 0,
-            tasksCompleted: 0,
-            tasksFailed: 0,
-            lastHeartbeat: Date.now(),
-        };
+        const stmt = this.db.prepare('SELECT * FROM agent_state WHERE id = 1');
+        const row: any = stmt.get();
 
-        this.db.get('SELECT * FROM agent_state WHERE id = 1', (err, row: any) => {
-            if (!err && row) {
-                result = {
-                    currentTaskId: row.current_task_id || undefined,
-                    uptime: row.uptime,
-                    tasksCompleted: row.tasks_completed,
-                    tasksFailed: row.tasks_failed,
-                    lastHeartbeat: row.last_heartbeat,
-                };
-            }
-        });
-        return result;
+        if (!row) {
+            return {
+                uptime: 0,
+                tasksCompleted: 0,
+                tasksFailed: 0,
+                lastHeartbeat: Date.now(),
+            };
+        }
+
+        return {
+            currentTaskId: row.current_task_id || undefined,
+            uptime: row.uptime,
+            tasksCompleted: row.tasks_completed,
+            tasksFailed: row.tasks_failed,
+            lastHeartbeat: row.last_heartbeat,
+        };
     }
 
     updateAgentState(updates: Partial<AgentState>): void {
         const current = this.getAgentState();
         const updated = { ...current, ...updates, lastHeartbeat: Date.now() };
 
-        this.db.run(
+        const stmt = this.db.prepare(
             `UPDATE agent_state
              SET current_task_id = ?, uptime = ?, tasks_completed = ?, tasks_failed = ?, last_heartbeat = ?
-             WHERE id = 1`,
-            [
-                updated.currentTaskId || null,
-                updated.uptime,
-                updated.tasksCompleted,
-                updated.tasksFailed,
-                updated.lastHeartbeat,
-            ]
+             WHERE id = 1`
         );
+
+        stmt.run(
+            updated.currentTaskId || null,
+            updated.uptime,
+            updated.tasksCompleted,
+            updated.tasksFailed,
+            updated.lastHeartbeat
+        );
+
+        logger.debug('Agent state updated', {
+            uptime: updated.uptime,
+            tasksCompleted: updated.tasksCompleted,
+        });
     }
 
     // Log operations
@@ -259,18 +249,19 @@ export class StateManager {
             timestamp: Date.now(),
         };
 
-        this.db.run(
+        const stmt = this.db.prepare(
             `INSERT INTO logs (id, task_id, correlation_id, level, message, metadata, timestamp)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [
-                log.id,
-                log.taskId || null,
-                log.correlationId || null,
-                log.level,
-                log.message,
-                log.metadata || null,
-                log.timestamp,
-            ]
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+        );
+
+        stmt.run(
+            log.id,
+            log.taskId || null,
+            log.correlationId || null,
+            log.level,
+            log.message,
+            log.metadata || null,
+            log.timestamp
         );
     }
 
@@ -296,21 +287,18 @@ export class StateManager {
         query += ' ORDER BY timestamp DESC LIMIT ?';
         params.push(limit);
 
-        let results: LogEntry[] = [];
-        this.db.all(query, params, (err, rows: any[]) => {
-            if (!err && rows) {
-                results = rows.map((row) => ({
-                    id: row.id,
-                    taskId: row.task_id || undefined,
-                    correlationId: row.correlation_id || undefined,
-                    level: row.level,
-                    message: row.message,
-                    metadata: row.metadata || undefined,
-                    timestamp: row.timestamp,
-                }));
-            }
-        });
-        return results;
+        const stmt = this.db.prepare(query);
+        const rows: any[] = stmt.all(...params);
+
+        return rows.map((row) => ({
+            id: row.id,
+            taskId: row.task_id || undefined,
+            correlationId: row.correlation_id || undefined,
+            level: row.level,
+            message: row.message,
+            metadata: row.metadata || undefined,
+            timestamp: row.timestamp,
+        }));
     }
 
     private mapRowToTask(row: any): Task {

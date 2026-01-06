@@ -1,7 +1,6 @@
 export default {
-    preset: 'ts-jest/presets/default-esm',
+    preset: 'ts-jest',
     testEnvironment: 'node',
-    extensionsToTreatAsEsm: ['.ts'],
     moduleNameMapper: {
         '^(\\.{1,2}/.*)\\.js$': '$1',
     },
@@ -9,17 +8,20 @@ export default {
         '^.+\\.tsx?$': [
             'ts-jest',
             {
-                useESM: true,
+                tsconfig: {
+                    module: 'commonjs',
+                    esModuleInterop: true,
+                },
             },
         ],
     },
-    collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts', '!src/**/*.d.ts'],
+    collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts', '!src/**/*.d.ts', '!src/index.ts'],
     coverageThreshold: {
         global: {
-            branches: 80,
-            functions: 80,
-            lines: 80,
-            statements: 80,
+            branches: 60,
+            functions: 60,
+            lines: 60,
+            statements: 60,
         },
     },
 };

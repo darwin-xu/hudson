@@ -1,8 +1,15 @@
 import winston from 'winston';
 import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Get directory path (works in both ESM and CommonJS)
+const getDirname = () => {
+    if (typeof __dirname !== 'undefined') {
+        return __dirname;
+    }
+    return process.cwd();
+};
+
+const logDir = getDirname();
 
 export interface LogContext {
     taskId?: string;
@@ -36,13 +43,13 @@ class Logger {
                     ),
                 }),
                 new winston.transports.File({
-                    filename: path.join(__dirname, '../../logs/error.log'),
+                    filename: path.join(logDir, '../../logs/error.log'),
                     level: 'error',
                     maxsize: 10485760, // 10MB
                     maxFiles: 10,
                 }),
                 new winston.transports.File({
-                    filename: path.join(__dirname, '../../logs/combined.log'),
+                    filename: path.join(logDir, '../../logs/combined.log'),
                     maxsize: 10485760,
                     maxFiles: 10,
                 }),

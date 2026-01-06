@@ -1,10 +1,17 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import yaml from 'yaml';
 import dotenv from 'dotenv';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Get directory path (works in both ESM and CommonJS)
+const getDirname = () => {
+    if (typeof __dirname !== 'undefined') {
+        return __dirname;
+    }
+    return process.cwd();
+};
+
+const configDir = getDirname();
 
 dotenv.config();
 
@@ -61,7 +68,7 @@ class ConfigLoader {
     }
 
     private loadConfig(): Config {
-        const configPath = path.join(__dirname, '../../config.yaml');
+        const configPath = path.join(configDir, '../../config.yaml');
         const configFile = fs.readFileSync(configPath, 'utf8');
         const baseConfig = yaml.parse(configFile);
 
@@ -97,5 +104,6 @@ class ConfigLoader {
     }
 }
 
+export { ConfigLoader };
 export const configLoader = new ConfigLoader();
 export const config = configLoader.getConfig();
