@@ -3,15 +3,37 @@ import path from 'path';
 import yaml from 'yaml';
 import dotenv from 'dotenv';
 
-// Get directory path (works in both ESM and CommonJS)
-const getDirname = () => {
-    if (typeof __dirname !== 'undefined') {
-        return __dirname;
+// Get project root by finding package.json
+const getProjectRoot = (): string => {
+    let currentDir = process.cwd();
+    
+    // First try current directory
+    if (fs.existsSync(path.join(currentDir, 'package.json'))) {
+        return currentDir;
     }
+    
+    // Search up the directory tree
+    for (let i = 0; i < 10; i++) {
+        currentDir = path.dirname(currentDir);
+        if (fs.existsSync(path.join(currentDir, 'package.json'))) {
+            // Look for the package.json that contains "hudson" name
+            try {
+                const pkg = JSON.parse(
+                    fs.readFileSync(path.join(currentDir, 'package.json'), 'utf8')
+                );
+                if (pkg.name === 'hudson') {
+                    return currentDir;
+                }
+            } catch {
+                // Continue searching
+            }
+        }
+    }
+    
     return process.cwd();
 };
 
-const configDir = getDirname();
+const projectRoot = getProjectRoot();
 
 dotenv.config();
 
@@ -68,7 +90,7 @@ class ConfigLoader {
     }
 
     private loadConfig(): Config {
-        const configPath = path.join(configDir, '../../config.yaml');
+        const configPath = path.join(projectRoot, 'config.yaml');
         const configFile = fs.readFileSync(configPath, 'utf8');
         const baseConfig = yaml.parse(configFile);
 

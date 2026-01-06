@@ -16,6 +16,12 @@ Hudson is an AI-powered agent that leverages Large Language Models (LLMs) and th
 - **Resilient Execution**: Automatic retries with exponential backoff for transient failures
 - **Structured Logging**: Full observability with correlation IDs
 
+## Status
+
+**Current Implementation**: Core agent with REST API and WebSocket support (no web UI)
+
+A web UI can be built by integrating with the REST API and WebSocket endpoints. Contributions welcome!
+
 ## Quick Start
 
 ### Prerequisites
