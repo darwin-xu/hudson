@@ -24,7 +24,7 @@
 
 - Write clear, readable code over clever code
 - Document public APIs and non-obvious logic
-- For detailed architecture and design decisions, see [DESIGN.md](../DESIGN.md)
+- For detailed architecture and design decisions, see [DESIGN.md](../docs/DESIGN.md)
 
 ## Documentation Expectations
 
