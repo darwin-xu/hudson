@@ -1,0 +1,95 @@
+import { StateManager, TaskStatus } from '../src/agent/state';
+import fs from 'fs';
+
+describe('StateManager', () => {
+    let stateManager: StateManager;
+    const testDbPath = './data/test-hudson.db';
+
+    beforeAll(() => {
+        // Use test database
+        process.env.DB_PATH = testDbPath;
+    });
+
+    beforeEach(() => {
+        // Remove test database if exists
+        if (fs.existsSync(testDbPath)) {
+            fs.unlinkSync(testDbPath);
+        }
+        stateManager = new StateManager();
+    });
+
+    afterEach(() => {
+        stateManager.close();
+    });
+
+    afterAll(() => {
+        // Cleanup
+        if (fs.existsSync(testDbPath)) {
+            fs.unlinkSync(testDbPath);
+        }
+    });
+
+    describe('Task operations', () => {
+        it('should create a task', () => {
+            const task = stateManager.createTask('Test task', 1);
+
+            expect(task.id).toBeDefined();
+            expect(task.description).toBe('Test task');
+            expect(task.status).toBe(TaskStatus.PENDING);
+            expect(task.priority).toBe(1);
+        });
+
+        it('should retrieve a task by ID', () => {
+            const task = stateManager.createTask('Test task');
+            const retrieved = stateManager.getTask(task.id);
+
+            expect(retrieved).toEqual(task);
+        });
+
+        it('should update a task', () => {
+            const task = stateManager.createTask('Test task');
+
+            stateManager.updateTask(task.id, {
+                status: TaskStatus.COMPLETED,
+                result: 'Done',
+            });
+
+            const updated = stateManager.getTask(task.id);
+            expect(updated?.status).toBe(TaskStatus.COMPLETED);
+            expect(updated?.result).toBe('Done');
+        });
+
+        it('should get next pending task by priority', () => {
+            stateManager.createTask('Low priority', 0);
+            const highPriority = stateManager.createTask('High priority', 10);
+
+            const next = stateManager.getNextTask();
+            expect(next?.id).toBe(highPriority.id);
+        });
+
+        it('should list tasks with filters', () => {
+            stateManager.createTask('Task 1');
+            stateManager.createTask('Task 2');
+
+            const tasks = stateManager.getTasks(TaskStatus.PENDING);
+            expect(tasks).toHaveLength(2);
+        });
+    });
+
+    describe('Agent state operations', () => {
+        it('should get and update agent state', () => {
+            const state = stateManager.getAgentState();
+            expect(state.uptime).toBe(0);
+            expect(state.tasksCompleted).toBe(0);
+
+            stateManager.updateAgentState({
+                uptime: 1000,
+                tasksCompleted: 5,
+            });
+
+            const updated = stateManager.getAgentState();
+            expect(updated.uptime).toBe(1000);
+            expect(updated.tasksCompleted).toBe(5);
+        });
+    });
+});

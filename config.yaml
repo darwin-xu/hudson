@@ -1,0 +1,29 @@
+agent:
+    maxRetries: 3
+    retryBackoffMs: 1000
+    taskPollIntervalMs: 5000
+    healthCheckIntervalMs: 30000
+
+llm:
+    provider: openai
+    maxTokens: 4096
+    temperature: 0.7
+    timeout: 60000
+
+mcp:
+    servers: []
+    connectionTimeout: 10000
+
+api:
+    port: 3000
+    cors:
+        enabled: true
+        origins: ['http://localhost:3000']
+    websocket:
+        pingInterval: 30000
+
+logging:
+    level: info
+    format: json
+    maxFiles: 10
+    maxSize: 10485760
