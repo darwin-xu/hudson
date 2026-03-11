@@ -120,12 +120,22 @@ hudson/
 │   │   ├── providers.ts          # LLMProvider interface, LLMMessage, LLMResponse, LLMTool
 │   │   └── schemas.ts            # TaskActionSchema, AgentStateSchema for structured outputs
 │   ├── api/
-│   │   ├── server.ts             # Express server with middleware and route setup
+│   │   ├── server.ts             # Express server with middleware, routes, and static files
 │   │   ├── websocket.ts          # WebSocketManager for real-time updates
 │   │   └── routes/
 │   │       ├── tasks.ts          # POST /api/tasks, GET /api/tasks, GET /api/tasks/:id
 │   │       ├── status.ts         # GET /api/status
 │   │       └── logs.ts           # GET /api/logs
+│   ├── web/
+│   │   └── public/               # Web UI static files
+│   │       ├── index.html        # Main dashboard HTML
+│   │       ├── css/
+│   │       │   └── styles.css    # Dashboard styles (dark theme)
+│   │       └── js/
+│   │           ├── api.js        # REST API client
+│   │           ├── websocket.js  # WebSocket client with reconnection
+│   │           ├── ui.js         # UI rendering utilities
+│   │           └── app.js        # Main application entry point
 │   └── utils/
 │       ├── config.ts             # YAML + env config loading
 │       ├── logger.ts             # Winston JSON logger with correlation IDs
@@ -137,7 +147,8 @@ hudson/
 │   ├── logger.test.ts
 │   ├── mcp.test.ts
 │   ├── retry.test.ts
-│   └── state.test.ts
+│   ├── state.test.ts
+│   └── web.test.ts               # Web UI tests
 ├── data/                         # SQLite database files (gitignored)
 ├── logs/                         # Log files (gitignored)
 ├── dist/                         # Compiled JavaScript output
@@ -147,6 +158,52 @@ hudson/
 ├── tsconfig.json
 └── jest.config.js
 ```
+
+## Web UI
+
+Hudson includes a built-in web dashboard for managing tasks and monitoring agent status.
+
+### Dashboard Features
+
+**Agent Status Panel:**
+- Real-time display of agent status (idle/executing)
+- Uptime counter
+- Completed and failed task counts
+- Active task indicator
+- MCP connection status
+
+**Task Management:**
+- Create new tasks with description and priority
+- View task list with status filtering (all/pending/executing/completed/failed)
+- Click tasks to view full details including result or error
+- Real-time updates via WebSocket
+
+**Logs Viewer:**
+- View application logs with level filtering
+- Auto-refresh and manual refresh options
+- Clear display button
+
+**Real-Time Updates:**
+- WebSocket connection with automatic reconnection
+- Toast notifications for task status changes
+- Connection status indicator in header
+
+### Frontend Architecture
+
+**Files:**
+- `index.html` - Main dashboard layout with all UI sections
+- `css/styles.css` - Dark theme styling with CSS variables
+- `js/api.js` - REST API client wrapper
+- `js/websocket.js` - WebSocket client with reconnection logic
+- `js/ui.js` - UI rendering utilities and DOM manipulation
+- `js/app.js` - Main application class and event handling
+
+**Design Principles:**
+- Vanilla JavaScript (no framework dependencies)
+- Dark theme with CSS custom properties
+- Responsive grid layout
+- Accessible form elements
+- Toast notifications for user feedback
 
 ## REST API Layer
 

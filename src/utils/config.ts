@@ -4,7 +4,7 @@ import yaml from 'yaml';
 import dotenv from 'dotenv';
 
 // Get project root by finding package.json
-const getProjectRoot = (): string => {
+export const getProjectRoot = (): string => {
     let currentDir = process.cwd();
     
     // First try current directory

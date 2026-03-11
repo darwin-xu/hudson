@@ -8,6 +8,7 @@ Hudson is an AI-powered agent that leverages Large Language Models (LLMs) and th
 
 ## Features
 
+- **Web Dashboard**: Full-featured web UI for task management, status monitoring, and log viewing
 - **LLM-Driven Decision Making**: Uses OpenAI (extensible to other providers) to decide which tools to execute
 - **MCP Integration**: Connects to MCP servers for tool capabilities
 - **Task Queue Management**: Persistent task queue with priority support
@@ -16,11 +17,18 @@ Hudson is an AI-powered agent that leverages Large Language Models (LLMs) and th
 - **Resilient Execution**: Automatic retries with exponential backoff for transient failures
 - **Structured Logging**: Full observability with correlation IDs
 
-## Status
+## Web UI
 
-**Current Implementation**: Core agent with REST API and WebSocket support (no web UI)
+Hudson includes a built-in web dashboard accessible at `http://localhost:3000` that provides:
 
-A web UI can be built by integrating with the REST API and WebSocket endpoints. Contributions welcome!
+- **Agent Status Panel**: Real-time view of uptime, completed/failed tasks, and MCP connection status
+- **Task Creation**: Submit new tasks with description and priority
+- **Task List**: View all tasks with status filtering and real-time updates
+- **Task Details**: Click any task to see full details including result/error
+- **Live Logs**: View and filter application logs
+- **Real-time Updates**: All changes pushed via WebSocket instantly
+
+![Dashboard Screenshot](docs/dashboard-preview.png)
 
 ## Quick Start
 
@@ -118,7 +126,7 @@ Edit `config.yaml` to customize:
 
 ## Architecture
 
-See [DESIGN.md](DESIGN.md) for detailed architecture documentation.
+See [docs/DESIGN.md](docs/DESIGN.md) for detailed architecture documentation.
 
 ## Development
 

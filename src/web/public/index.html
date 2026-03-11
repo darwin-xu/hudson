@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hudson - AI Agent Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">🤖 Hudson</h1>
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Agent Status Card -->
+            <section class="card agent-status-card">
+                <h2>Agent Status</h2>
+                <div class="status-grid" id="agent-status">
+                    <div class="status-item">
+                        <span class="status-label">Status</span>
+                        <span class="status-value" id="agent-current-status">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Uptime</span>
+                        <span class="status-value" id="agent-uptime">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Completed</span>
+                        <span class="status-value success" id="agent-completed">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Failed</span>
+                        <span class="status-value error" id="agent-failed">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Active Task</span>
+                        <span class="status-value" id="agent-active-task">None</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">MCP Connected</span>
+                        <span class="status-value" id="agent-connected">--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create Task Section -->
+            <section class="card create-task-card">
+                <h2>Create New Task</h2>
+                <form id="create-task-form" class="task-form">
+                    <div class="form-group">
+                        <label for="task-description">Task Description</label>
+                        <textarea 
+                            id="task-description" 
+                            name="description" 
+                            rows="3" 
+                            placeholder="Describe what you want the agent to do..."
+                            required
+                        ></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority" name="priority">
+                            <option value="0">Normal (0)</option>
+                            <option value="1">High (1)</option>
+                            <option value="2">Urgent (2)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Create Task</span>
+                        <span class="btn-loading" style="display: none;">Creating...</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Tasks List Section -->
+            <section class="card tasks-card">
+                <div class="card-header">
+                    <h2>Tasks</h2>
+                    <div class="task-filters">
+                        <select id="task-status-filter">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="executing">Executing</option>
+                            <option value="completed">Completed</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                        <button id="refresh-tasks" class="btn btn-secondary">Refresh</button>
+                    </div>
+                </div>
+                <div class="tasks-list" id="tasks-list">
+                    <div class="loading">Loading tasks...</div>
+                </div>
+            </section>
+
+            <!-- Logs Section -->
+            <section class="card logs-card">
+                <div class="card-header">
+                    <h2>Logs</h2>
+                    <div class="log-filters">
+                        <select id="log-level-filter">
+                            <option value="">All Levels</option>
+                            <option value="error">Error</option>
+                            <option value="warn">Warning</option>
+                            <option value="info">Info</option>
+                            <option value="debug">Debug</option>
+                        </select>
+                        <button id="refresh-logs" class="btn btn-secondary">Refresh</button>
+                        <button id="clear-logs" class="btn btn-secondary">Clear</button>
+                    </div>
+                </div>
+                <div class="logs-container" id="logs-container">
+                    <div class="loading">Loading logs...</div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Task Detail Modal -->
+        <div class="modal" id="task-detail-modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Task Details</h3>
+                    <button class="modal-close" id="close-modal">&times;</button>
+                </div>
+                <div class="modal-body" id="task-detail-content">
+                    <!-- Task details will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

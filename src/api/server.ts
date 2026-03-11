@@ -1,5 +1,6 @@
 import express from 'express';
 import { createServer } from 'http';
+import path from 'path';
 import { config } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
 import { Agent } from '../agent/agent.js';
@@ -7,6 +8,7 @@ import { WebSocketManager } from './websocket.js';
 import { tasksRouter } from './routes/tasks.js';
 import { statusRouter, setAgent } from './routes/status.js';
 import { logsRouter } from './routes/logs.js';
+import { getProjectRoot } from '../utils/config.js';
 
 export class APIServer {
     private app: express.Application;
@@ -64,8 +66,17 @@ export class APIServer {
             res.json({ status: 'ok' });
         });
 
-        // 404 handler
-        this.app.use((req, res) => {
+        // Serve static files from web/public
+        const webRoot = path.join(getProjectRoot(), 'src', 'web', 'public');
+        this.app.use(express.static(webRoot));
+
+        // Serve index.html for root path
+        this.app.get('/', (req, res) => {
+            res.sendFile(path.join(webRoot, 'index.html'));
+        });
+
+        // 404 handler for API routes only
+        this.app.use('/api/*', (req, res) => {
             res.status(404).json({ error: 'Not found' });
         });
     }
